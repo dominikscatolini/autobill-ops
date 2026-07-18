@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// Das Modell für die Ärzte
+model Doctor {
+  id        String    @id @default(cuid())
+  name      String
+  specialty String    // z.B. "Allgemeinmedizin", "Dermatologie"
+  invoices  Invoice[] // Ein Arzt kann viele Rechnungen haben
+}
+
+// Das Modell für die Abrechnungen/Rechnungen
+model Invoice {
+  id            String   @id @default(cuid())
+  invoiceNumber String   @unique
+  amount        Float    // Rechnungsbetrag
+  billingType   String   // "GOÄ" (Privat) oder "EBM" (Kasse)
+  status        String   @default("PENDING") // PENDING, APPROVED, FLAGGED
+  aiFeedback    String?  // Hier speichert die KI später den Grund für eine Ablehnung
+  
+  // Verknüpfung zum Arzt
+  doctor        Doctor   @relation(fields: [doctorId], references: [id])
+  doctorId      String
+  
+  createdAt     DateTime @default(now())
+}
